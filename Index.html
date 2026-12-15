@@ -1,0 +1,1112 @@
+```html
+<!DOCTYPE html>
+<html lang="sk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTINENTAL • VÝROBNÝ PLÁNOVAČ — Continental 2027</title>
+  <!-- Načítanie Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            conti: {
+              bg: '#040d21',
+              card: '#08183a',
+              cardLight: '#0c2352',
+              border: '#17387a',
+              accent: '#1d63ed',
+              glow: '#3b82f6',
+              gold: '#ffa500',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Základné štýly a pozadie v štýle tmavomodrej mobilnej aplikácie */
+    body {
+      background: radial-gradient(circle at 50% 0%, #0d2b6b 0%, #05112b 45%, #020817 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Jemný sklenený efekt kariet */
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(13, 39, 92, 0.82) 0%, rgba(6, 20, 52, 0.92) 100%);
+      border: 1px solid rgba(56, 114, 230, 0.28);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Štýly pre jednotlivé typy zmien v mriežke */
+    .shift-1 {
+      /* Ranná zmena (zelená / tyrkysová) */
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      color: #022c22;
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+    }
+
+    .shift-2 {
+      /* Poobedná zmena (jasná modrá) */
+      background: linear-gradient(145deg, #0ea5e9 0%, #0284c7 100%);
+      color: #f0f9ff;
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.28);
+    }
+
+    .shift-3 {
+      /* Nočná zmena (fialová / indigo) */
+      background: linear-gradient(145deg, #6366f1 0%, #4f46e5 100%);
+      color: #eef2ff;
+      border: 1px solid rgba(165, 180, 252, 0.5);
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+    }
+
+    .shift-SV {
+      /* Sviatok (ružová / červená) */
+      background: linear-gradient(145deg, #f43f5e 0%, #e11d48 100%);
+      color: #fff1f2;
+      border: 1px solid rgba(253, 164, 175, 0.6);
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35);
+    }
+
+    .shift-CD {
+      /* Celofiremná odstávka / CD/NP (purpurová / magenta) */
+      background: linear-gradient(145deg, #d946ef 0%, #a21caf 100%);
+      color: #fdf4ff;
+      border: 1px solid rgba(240, 171, 252, 0.55);
+      box-shadow: 0 2px 8px rgba(217, 70, 239, 0.35);
+    }
+
+    .shift-OFF {
+      /* Voľno (-) */
+      background: rgba(15, 42, 99, 0.48);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    /* Zvýraznenie výplatného dňa (zlatá/žltá) */
+    .payday-tile {
+      background: linear-gradient(145deg, #fde047 0%, #f59e0b 100%) !important;
+      color: #1e1b08 !important;
+      border: 2px solid #fef9c3 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65) !important;
+    }
+
+    /* Efekt stlačenia dlaždice dňa */
+    .day-cell {
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease;
+    }
+    .day-cell:hover {
+      transform: translateY(-1px) scale(1.04);
+      filter: brightness(1.08);
+      z-index: 10;
+    }
+    .day-cell:active {
+      transform: scale(0.96);
+    }
+
+    /* Filter zvýraznenia typu zmeny */
+    .dimmed-day {
+      opacity: 0.22 !important;
+      filter: grayscale(0.6);
+    }
+
+    /* Vlastný scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040d21;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e40af;
+      border-radius: 999px;
+    }
+
+    /* Tlačové štýly pre čistý export na A4 / PDF */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto !important;
+        font-size: 10px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .glass-panel {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        break-inside: avoid;
+      }
+
+      #print-header-summary {
+        display: flex !important;
+        color: #0f172a !important;
+        border-bottom: 2px solid #0f172a !important;
+        margin-bottom: 8px !important;
+        padding-bottom: 4px !important;
+      }
+
+      #months-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+
+      .month-card {
+        padding: 6px !important;
+        border-radius: 6px !important;
+        border: 1px solid #94a3b8 !important;
+      }
+
+      .month-title {
+        color: #0f172a !important;
+        font-size: 11px !important;
+        margin-bottom: 4px !important;
+      }
+
+      .weekday-label {
+        color: #334155 !important;
+        font-size: 8px !important;
+      }
+
+      .day-cell {
+        height: 22px !important;
+        border-radius: 3px !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .shift-OFF {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .shift-1, .shift-2, .shift-3, .shift-SV, .shift-CD, .payday-tile {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .dimmed-day {
+        opacity: 1 !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white pb-12">
+
+  <!-- Hlavný kontajner aplikácie -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
+
+    <!-- Hlavička v štýle Continental Manufacturing Planner -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 relative overflow-hidden">
+      <!-- Dekoratívne žiarenie v pozadí -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative z-10">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold tracking-[0.18em] text-blue-300 uppercase mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            CONTINENTAL • VÝROBNÝ PLÁNOVAČ
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
+            <span>Continental <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-sky-200 to-amber-300">2027</span></span>
+            <span id="header-shift-badge" class="text-xs sm:text-sm font-extrabold px-2.5 py-1 rounded-lg bg-blue-600/80 border border-blue-400/50 text-white tracking-wide">
+              ZMENA B
+            </span>
+          </h1>
+          <p class="text-xs sm:text-sm text-blue-200/85 mt-1 font-medium">
+            Ročný pracovný kalendár • <span class="text-white font-semibold">CTS_PLT</span> • platný <span class="font-mono text-blue-100">01.01.2027 – 31.12.2027</span>
+          </p>
+        </div>
+
+        <!-- Ovládacie prvky (Výber zmeny, výplatný deň, tlač PDF/A4) -->
+        <div class="no-print flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Výber zmeny -->
+          <div class="flex flex-col bg-slate-950/60 border border-blue-500/30 rounded-xl px-3 py-2 min-w-[140px]">
+            <label for="shift-select" class="text-[10px] uppercase tracking-wider text-blue-300 font-semibold">Pracovná zmena</label>
+            <select id="shift-select" class="bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none cursor-pointer mt-0.5">
+              <option value="A" class="bg-slate-900 text-white">Zmena A</option>
+              <option value="B" selected class="bg-slate-900 text-white">Zmena B</option>
+              <option value="C" class="bg-slate-900 text-white">Zmena C</option>
+              <option value="D" class="bg-slate-900 text-white">Zmena D</option>
+            </select>
+          </div>
+
+          <!-- Nastavenie výplatného dňa -->
+          <div class="flex items-center gap-2.5 bg-slate-950/60 border border-blue-500/30 rounded-xl px-3 py-2">
+            <div>
+              <label for="payday-input" class="block text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Výplatný deň</label>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <input
+                  id="payday-input"
+                  type="number"
+                  min="1"
+                  max="28"
+                  value="12"
+                  class="w-12 bg-blue-950/80 border border-blue-400/40 rounded-md px-1.5 py-0.5 text-center text-sm font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400"
+                />
+                <span class="text-xs text-blue-200">. v mes.</span>
+              </div>
+            </div>
+            <label class="inline-flex items-center cursor-pointer ml-1" title="Zobraziť alebo skryť výplatné dni">
+              <input id="payday-toggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-amber-500"></div>
+            </label>
+          </div>
+
+          <!-- Tlačidlo Tlačiť PDF / A4 -->
+          <button
+            id="print-btn"
+            type="button"
+            class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg shadow-blue-600/30 border border-blue-300/30 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Tlačiť PDF / A4</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Informačný pás režimu a ročná štatistika -->
+      <div class="mt-4 pt-4 border-t border-blue-400/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="big-shift-box" class="w-11 h-11 rounded-xl bg-white text-slate-950 font-black text-2xl flex items-center justify-center shadow-md shrink-0">
+            B
+          </div>
+          <div>
+            <div id="shift-title-text" class="text-sm sm:text-base font-extrabold text-white tracking-wide">ZMENA B</div>
+            <div class="text-xs text-blue-200/80">3-zmenný pracovný režim • 4 pracovné zmeny (CTS_PLT)</div>
+          </div>
+        </div>
+
+        <!-- Rýchla ročná štatistika pre zvolenú zmenu -->
+        <div id="year-stats" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <!-- Dynamicky naplnené cez JS -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Len pre tlač: kompaktná legenda na A4 -->
+    <div id="print-header-summary" class="hidden justify-between items-center text-xs">
+      <div class="font-bold">Legenda: [1] Ranná (06:00–14:00) | [2] Poobedná (14:00–22:00) | [3] Nočná (22:00–06:00) | [SV] Sviatok | [CD] Celofiremná odstávka | [-] Voľno | [Žltá] Výplatka</div>
+      <div id="print-shift-label" class="font-bold">Zmena B • Rok 2027</div>
+    </div>
+
+    <!-- Interaktívna farebná legenda (slúži aj ako filter na zvýraznenie typu dňa) -->
+    <section class="no-print glass-panel rounded-2xl p-3.5 sm:p-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-blue-300">
+          Farebná legenda & filter (kliknutím zvýrazníš typ dňa)
+        </span>
+        <button id="reset-filter-btn" type="button" class="hidden text-xs text-amber-300 hover:text-amber-200 font-semibold underline cursor-pointer">
+          Zobraziť všetky dni
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" id="legend-container">
+        <button type="button" data-filter="1" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-1 flex items-center justify-center font-mono font-bold text-xs shrink-0">1</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Ranná zmena</div>
+            <div class="text-[10px] text-blue-300/80 font-mono">06:00–14:00</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="2" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-2 flex items-center justify-center font-mono font-bold text-xs shrink-0">2</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Poobedná</div>
+            <div class="text-[10px] text-blue-300/80 font-mono">14:00–22:00</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="3" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-3 flex items-center justify-center font-mono font-bold text-xs shrink-0">3</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Nočná zmena</div>
+            <div class="text-[10px] text-blue-300/80 font-mono">22:00–06:00</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="SV" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-SV flex items-center justify-center font-mono font-bold text-[10px] shrink-0">SV</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Sviatok</div>
+            <div class="text-[10px] text-blue-300/80">100% FPČ</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="CD" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-CD flex items-center justify-center font-mono font-bold text-[10px] shrink-0">CD</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Odstávka</div>
+            <div class="text-[10px] text-blue-300/80">Celofiremná</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="OFF" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg shift-OFF flex items-center justify-center font-mono font-bold text-xs shrink-0">-</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Voľno</div>
+            <div class="text-[10px] text-blue-300/80">Deň voľna</div>
+          </div>
+        </button>
+
+        <button type="button" data-filter="PAYDAY" class="legend-btn flex items-center gap-2.5 bg-slate-950/50 hover:bg-slate-900/80 border border-blue-500/25 rounded-xl p-2 text-left transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg payday-tile flex items-center justify-center font-mono font-extrabold text-xs shrink-0">€</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">Výplatka</div>
+            <div class="text-[10px] text-amber-300/90">Výplatný deň</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Hlavná mriežka 12 mesiacov pre rok 2027 -->
+    <main id="months-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Karta každého mesiaca sa vygeneruje cez JS -->
+    </main>
+
+    <!-- Pätička aplikácie -->
+    <footer class="no-print mt-8 text-center text-xs text-blue-300/70">
+      <p>Continental 2027 • Pracovný kalendár pre pracovníkov CTS_PLT (vrátane liniek RW a Hurikán) • Klikni na ľubovoľný deň pre detail a vlastnú poznámku.</p>
+    </footer>
+  </div>
+
+  <!-- Modálne okno pre detail dňa a vlastnú poznámku -->
+  <div id="day-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-2xl p-5 sm:p-6 border border-blue-400/40 shadow-2xl transform transition-all">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <div id="modal-weekday" class="text-xs font-bold uppercase tracking-wider text-blue-300">Piatok</div>
+          <h2 id="modal-date-title" class="text-xl sm:text-2xl font-black text-white">1. Január 2027</h2>
+        </div>
+        <button id="close-modal-btn" type="button" class="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-blue-200 hover:text-white transition cursor-pointer" aria-label="Zavrieť detail">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Karta s informáciou o zmene v daný deň -->
+      <div id="modal-shift-card" class="rounded-xl p-4 mb-4 flex items-center gap-3.5">
+        <div id="modal-shift-badge" class="w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-lg shrink-0">
+          1
+        </div>
+        <div>
+          <div id="modal-shift-name" class="font-extrabold text-base">Ranná zmena</div>
+          <div id="modal-shift-hours" class="text-xs opacity-90 font-mono mt-0.5">06:00 – 14:00 (7,5 hod.)</div>
+          <div id="modal-payday-badge" class="hidden mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-bold text-[11px]">
+            ★ Výplatný deň
+          </div>
+        </div>
+      </div>
+
+      <!-- Prehľad všetkých 4 zmien v tento deň -->
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300 mb-2">Rozpis všetkých zmien v tento deň</div>
+        <div id="modal-all-shifts" class="grid grid-cols-4 gap-2 text-center">
+          <!-- Naplnené cez JS -->
+        </div>
+      </div>
+
+      <!-- Vlastná poznámka k dňu -->
+      <div>
+        <label for="modal-note-input" class="block text-xs font-semibold text-blue-200 mb-1.5">
+          Vlastná poznámka k dňu (uloží sa v zariadení)
+        </label>
+        <textarea
+          id="modal-note-input"
+          rows="3"
+          placeholder="Napr. lekár, dovolenka, nadčas, výmena zmeny..."
+          class="w-full rounded-xl bg-slate-950/80 border border-blue-500/40 focus:border-blue-400 focus:outline-none p-3 text-sm text-white placeholder-blue-400/50 resize-none"
+        ></textarea>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button id="delete-note-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-950/60 transition cursor-pointer">
+          Vymazať poznámku
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancel-modal-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-blue-100 transition cursor-pointer">
+            Zavrieť
+          </button>
+          <button id="save-note-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/30 transition cursor-pointer">
+            Uložiť poznámku
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifikácia (namiesto alert) -->
+  <div id="toast-msg" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-emerald-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-emerald-400/40">
+    <span id="toast-text">Poznámka bola uložená.</span>
+  </div>
+
+  <script>
+    /**
+     * Oficiálne dáta pracovného kalendára Continental CTS_PLT pre rok 2027
+     * 01.01.2027 je piatok, rok 2027 nie je priestupný (február má 28 dní).
+     * Kódy: '1' = ranná, '2' = poobedná, '3' = nočná, 'SV' = sviatok,
+     *       'CD' = celofiremná odstávka, 'CD/NP' = odstávka/náhradné voľno, '-' = voľno.
+     */
+    const CALENDAR_2027 = [
+      {
+        name: "JANUÁR",
+        days: 31,
+        shifts: {
+          A: ["-", "-", "-", "2", "2", "-", "2", "2", "-", "-", "1", "1", "1", "3", "3", "-", "-", "-", "2", "2", "-", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-"],
+          B: ["-", "CD", "CD", "-", "-", "1", "1", "1", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-"],
+          C: ["SV", "-", "-", "1", "1", "SV", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-"],
+          D: ["-", "CD", "CD", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "1", "-"]
+        }
+      },
+      {
+        name: "FEBRUÁR",
+        days: 28,
+        shifts: {
+          A: ["2", "2", "2", "2", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-"],
+          B: ["-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-"],
+          C: ["1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-"],
+          D: ["3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "1"]
+        }
+      },
+      {
+        name: "MAREC",
+        days: 31,
+        shifts: {
+          A: ["2", "2", "2", "2", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "SV", "-", "2", "2"],
+          B: ["-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "-", "SV", "CD", "CD", "-", "-", "-"],
+          C: ["1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "SV", "-", "-", "SV", "1", "1"],
+          D: ["3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "-", "SV", "CD", "CD", "SV", "3", "3"]
+        }
+      },
+      {
+        name: "APRÍL",
+        days: 30,
+        shifts: {
+          A: ["2", "2", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-"],
+          B: ["-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-"],
+          C: ["1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3"],
+          D: ["3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-"]
+        }
+      },
+      {
+        name: "MÁJ",
+        days: 31,
+        shifts: {
+          A: ["-", "-", "1", "1", "1", "1", "3", "SV", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "-"],
+          B: ["SV", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-"],
+          C: ["SV", "3", "-", "-", "-", "1", "SV", "2", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-"],
+          D: ["-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2"]
+        }
+      },
+      {
+        name: "JÚN",
+        days: 30,
+        shifts: {
+          A: ["1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1"],
+          B: ["3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3"],
+          C: ["-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-"],
+          D: ["2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2"]
+        }
+      },
+      {
+        name: "JÚL",
+        days: 31,
+        shifts: {
+          A: ["1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "CD", "CD", "CD", "CD", "CD", "-", "-", "1", "1", "1", "1", "3", "3"],
+          B: ["-", "-", "-", "-", "SV", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "CD/NP", "CD", "-", "-", "-", "-", "CD", "CD", "3", "3", "3", "3", "-", "-"],
+          C: ["-", "1", "1", "1", "SV", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "-", "-", "-", "-", "1", "1"],
+          D: ["2", "-", "-", "-", "SV", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "CD/NP", "CD", "CD", "CD", "CD", "-", "-", "-", "2", "2", "2", "2", "-"]
+        }
+      },
+      {
+        name: "AUGUST",
+        days: 31,
+        shifts: {
+          A: ["3", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "SV", "-", "-"],
+          B: ["-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2"],
+          C: ["1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "SV", "3", "3"],
+          D: ["-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1"]
+        }
+      },
+      {
+        name: "SEPTEMBER",
+        days: 30,
+        shifts: {
+          A: ["-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "SV", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-"],
+          B: ["2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2"],
+          C: ["3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "SV", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3"],
+          D: ["1", "-", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "SV", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1"]
+        }
+      },
+      {
+        name: "OKTÓBER",
+        days: 31,
+        shifts: {
+          A: ["1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1"],
+          B: ["-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-"],
+          C: ["-", "-", "2", "2", "2", "2", "2", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2"],
+          D: ["3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3"]
+        }
+      },
+      {
+        name: "NOVEMBER",
+        days: 30,
+        shifts: {
+          A: ["SV", "3", "3", "3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3"],
+          B: ["SV", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-"],
+          C: ["SV", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "2", "2"],
+          D: ["-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-"]
+        }
+      },
+      {
+        name: "DECEMBER",
+        days: 31,
+        shifts: {
+          A: ["3", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "SV", "SV", "SV", "CD", "CD", "CD", "CD"],
+          B: ["-", "-", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "2", "2", "CD/NP", "CD", "SV", "-", "CD", "CD", "CD", "CD"],
+          C: ["2", "2", "2", "-", "-", "-", "1", "1", "1", "1", "3", "3", "3", "-", "-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "CD", "CD", "CD", "CD", "CD"],
+          D: ["-", "-", "-", "1", "1", "1", "3", "3", "3", "3", "-", "-", "-", "-", "2", "2", "2", "2", "-", "-", "-", "1", "1", "CD", "CD", "SV", "SV", "SV", "-", "-", "CD"]
+        }
+      }
+    ];
+
+    const WEEKDAYS_SHORT = ["Po", "Ut", "St", "Št", "Pi", "So", "Ne"];
+    const WEEKDAYS_FULL = ["Nedeľa", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
+    const MONTHS_GENITIVE = [
+      "januára", "februára", "marca", "apríla", "mája", "júna",
+      "júla", "augusta", "septembra", "októbra", "novembra", "decembra"
+    ];
+
+    // Slovenské štátne sviatky a dni pracovného pokoja v roku 2027 (na posun výplaty)
+    const PUBLIC_HOLIDAYS_2027 = new Set([
+      "2027-01-01", // Deň vzniku SR
+      "2027-01-06", // Zjavenie Pána (Traja králi)
+      "2027-03-26", // Veľký piatok
+      "2027-03-29", // Veľkonočný pondelok
+      "2027-05-01", // Sviatok práce
+      "2027-05-08", // Deň víťazstva nad fašizmom
+      "2027-07-05", // Sviatok sv. Cyrila a Metoda
+      "2027-08-29", // Výročie SNP
+      "2027-09-01", // Deň Ústavy SR
+      "2027-09-15", // Sedembolestná Panna Mária
+      "2027-11-01", // Sviatok Všetkých svätých
+      "2027-11-17", // Deň boja za slobodu a demokraciu
+      "2027-12-24", // Štedrý deň
+      "2027-12-25", // Prvý sviatok vianočný
+      "2027-12-26"  // Druhý sviatok vianočný
+    ]);
+
+    // Stav aplikácie načítaný z localStorage (predvolene Zmena B)
+    let state = {
+      selectedShift: "B",
+      paydayDay: 12,
+      showPayday: true,
+      activeFilter: null,
+      notes: {},
+      modalDateKey: null
+    };
+
+    try {
+      const savedShift = localStorage.getItem("conti2027_shift");
+      if (savedShift && ["A", "B", "C", "D"].includes(savedShift)) {
+        state.selectedShift = savedShift;
+      }
+      const savedPayday = localStorage.getItem("conti2027_payday");
+      if (savedPayday) {
+        const parsed = parseInt(savedPayday, 10);
+        if (parsed >= 1 && parsed <= 28) state.paydayDay = parsed;
+      }
+      const savedShowPayday = localStorage.getItem("conti2027_showPayday");
+      if (savedShowPayday !== null) {
+        state.showPayday = savedShowPayday === "true";
+      }
+      const savedNotes = localStorage.getItem("conti2027_notes");
+      if (savedNotes) {
+        state.notes = JSON.parse(savedNotes);
+      }
+    } catch (e) {
+      console.warn("Nepodarilo sa načítať nastavenia z localStorage:", e);
+    }
+
+    // Formátovanie dátumu YYYY-MM-DD
+    function formatDateKey(monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `2027-${m}-${d}`;
+    }
+
+    // Výpočet reálneho výplatného dňa v mesiaci (ak padne na víkend alebo sviatok, posunie sa na predchádzajúci pracovný deň)
+    function getActualPaydayForMonth(monthIndex, targetDay) {
+      let day = Math.min(targetDay, CALENDAR_2027[monthIndex].days);
+      while (day > 1) {
+        const dateObj = new Date(2027, monthIndex, day);
+        const dow = dateObj.getDay(); // 0 = Ne, 6 = So
+        const key = formatDateKey(monthIndex, day);
+        if (dow !== 0 && dow !== 6 && !PUBLIC_HOLIDAYS_2027.has(key)) {
+          break;
+        }
+        day--;
+      }
+      return day;
+    }
+
+    // Pomocná funkcia pre metadáta kódu zmeny
+    function getShiftMeta(code) {
+      if (code === "1") {
+        return {
+          code: "1",
+          short: "1",
+          name: "Ranná zmena",
+          hours: "06:00 – 14:00 (7,5 hod.)",
+          cssClass: "shift-1",
+          filterKey: "1"
+        };
+      }
+      if (code === "2") {
+        return {
+          code: "2",
+          short: "2",
+          name: "Poobedná zmena",
+          hours: "14:00 – 22:00 (7,5 hod.)",
+          cssClass: "shift-2",
+          filterKey: "2"
+        };
+      }
+      if (code === "3") {
+        return {
+          code: "3",
+          short: "3",
+          name: "Nočná zmena",
+          hours: "22:00 – 06:00 (7,5 hod.)",
+          cssClass: "shift-3",
+          filterKey: "3"
+        };
+      }
+      if (code === "SV") {
+        return {
+          code: "SV",
+          short: "SV",
+          name: "Sviatok (100% FPČ)",
+          hours: "Platený sviatok podľa fondu",
+          cssClass: "shift-SV",
+          filterKey: "SV"
+        };
+      }
+      if (code === "CD" || code === "CD/NP") {
+        return {
+          code: code,
+          short: code === "CD/NP" ? "CD" : "CD",
+          name: code === "CD/NP" ? "Celofiremná odstávka / NP" : "Celofiremná odstávka",
+          hours: "Plánovaná odstávka výroby",
+          cssClass: "shift-CD",
+          filterKey: "CD"
+        };
+      }
+      return {
+        code: "-",
+        short: "-",
+        name: "Voľno",
+        hours: "Pracovné voľno v turnuse",
+        cssClass: "shift-OFF",
+        filterKey: "OFF"
+      };
+    }
+
+    // Zobrazenie krátkej informačnej bubliny
+    let toastTimeout = null;
+    function showToast(text) {
+      const toast = document.getElementById("toast-msg");
+      const toastText = document.getElementById("toast-text");
+      toastText.textContent = text;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2400);
+    }
+
+    // Výpočet a vykreslenie ročnej štatistiky pre zvolenú zmenu
+    function renderYearStats() {
+      const shift = state.selectedShift;
+      let count1 = 0, count2 = 0, count3 = 0, countSV = 0, countCD = 0, countOff = 0;
+
+      CALENDAR_2027.forEach((month) => {
+        month.shifts[shift].forEach((code) => {
+          if (code === "1") count1++;
+          else if (code === "2") count2++;
+          else if (code === "3") count3++;
+          else if (code === "SV") countSV++;
+          else if (code === "CD" || code === "CD/NP") countCD++;
+          else countOff++;
+        });
+      });
+
+      const statsContainer = document.getElementById("year-stats");
+      const items = [
+        { label: "Ranné (1)", val: count1, color: "text-emerald-300 border-emerald-500/30" },
+        { label: "Poobedné (2)", val: count2, color: "text-sky-300 border-sky-500/30" },
+        { label: "Nočné (3)", val: count3, color: "text-indigo-300 border-indigo-500/30" },
+        { label: "Sviatky (SV)", val: countSV, color: "text-rose-300 border-rose-500/30" },
+        { label: "Odstávka (CD)", val: countCD, color: "text-fuchsia-300 border-fuchsia-500/30" },
+        { label: "Voľno (-)", val: countOff, color: "text-blue-200 border-blue-500/30" }
+      ];
+
+      statsContainer.innerHTML = items.map(item => `
+        <div class="bg-slate-950/60 border ${item.color} rounded-xl px-2.5 py-1.5">
+          <div class="font-mono font-extrabold text-sm sm:text-base ${item.color.split(' ')[0]}">${item.val}</div>
+          <div class="text-[10px] text-blue-200/75 whitespace-nowrap">${item.label}</div>
+        </div>
+      `).join("");
+    }
+
+    // Vykreslenie všetkých 12 mesiacov kalendára
+    function renderCalendar() {
+      const grid = document.getElementById("months-grid");
+      const shift = state.selectedShift;
+
+      // Aktualizácia hlavičkových odznakov
+      document.getElementById("header-shift-badge").textContent = `ZMENA ${shift}`;
+      document.getElementById("big-shift-box").textContent = shift;
+      document.getElementById("shift-title-text").textContent = `ZMENA ${shift}`;
+      document.getElementById("print-shift-label").textContent = `Zmena ${shift} • Rok 2027 (CTS_PLT)`;
+
+      renderYearStats();
+
+      let html = "";
+
+      CALENDAR_2027.forEach((month, monthIdx) => {
+        // Zistenie dňa v týždni pre 1. deň v mesiaci (0 = Po, ..., 6 = Ne)
+        const firstDayDate = new Date(2027, monthIdx, 1);
+        const jsDay = firstDayDate.getDay(); // 0 = Ne, 1 = Po ... 6 = So
+        const startOffset = (jsDay + 6) % 7;
+
+        const actualPayday = state.showPayday ? getActualPaydayForMonth(monthIdx, state.paydayDay) : null;
+
+        // Počítadlo pracovných zmien v tomto mesiaci
+        const monthCodes = month.shifts[shift];
+        const workDaysCount = monthCodes.filter(c => c === "1" || c === "2" || c === "3").length;
+
+        html += `
+          <article class="month-card glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="month-title text-sm sm:text-base font-black tracking-wider text-white uppercase">
+                ${month.name}
+              </h2>
+              <span class="text-[11px] font-mono font-semibold text-blue-300/85 bg-blue-950/70 px-2 py-0.5 rounded-md border border-blue-500/20">
+                ${workDaysCount} zmien
+              </span>
+            </div>
+
+            <!-- Hlavička dní v týždni (Po - Ne) -->
+            <div class="grid grid-cols-7 gap-1.5 mb-1.5 text-center">
+              ${WEEKDAYS_SHORT.map((wd, idx) => `
+                <div class="weekday-label text-[11px] font-bold ${idx >= 5 ? 'text-amber-300/90' : 'text-blue-300/80'}">
+                  ${wd}
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Mriežka dní -->
+            <div class="grid grid-cols-7 gap-1.5">
+        `;
+
+        // Prázdne bunky pred 1. dňom v mesiaci
+        for (let empty = 0; empty < startOffset; empty++) {
+          html += `<div class="h-11 sm:h-12 rounded-xl bg-slate-950/20"></div>`;
+        }
+
+        // Jednotlivé dni v mesiaci
+        for (let day = 1; day <= month.days; day++) {
+          const code = monthCodes[day - 1];
+          const meta = getShiftMeta(code);
+          const dateKey = formatDateKey(monthIdx, day);
+          const isPayday = actualPayday === day;
+          const hasNote = Boolean(state.notes[dateKey] && state.notes[dateKey].trim().length > 0);
+
+          // Vyhodnotenie filtra
+          let isDimmed = false;
+          if (state.activeFilter) {
+            if (state.activeFilter === "PAYDAY") {
+              isDimmed = !isPayday;
+            } else {
+              isDimmed = meta.filterKey !== state.activeFilter;
+            }
+          }
+
+          const tileClass = isPayday ? "payday-tile" : meta.cssClass;
+          const dimmedClass = isDimmed ? "dimmed-day" : "";
+
+          html += `
+            <button
+              type="button"
+              data-month="${monthIdx}"
+              data-day="${day}"
+              class="day-cell relative h-11 sm:h-12 rounded-xl ${tileClass} ${dimmedClass} flex flex-col items-center justify-center leading-none cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-white"
+              title="${day}. ${MONTHS_GENITIVE[monthIdx]} 2027 • ${meta.name}${isPayday ? ' • Výplatný deň' : ''}"
+            >
+              <span class="text-[11px] sm:text-xs font-extrabold tracking-tight">${day}</span>
+              <span class="text-[10px] sm:text-[11px] font-mono font-bold mt-0.5 opacity-95">${meta.short}</span>
+              ${hasNote ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-white shadow"></span>` : ""}
+              ${isPayday ? `<span class="absolute -top-1 -left-1 text-[9px] font-black bg-slate-950 text-amber-300 px-1 rounded shadow">€</span>` : ""}
+            </button>
+          `;
+        }
+
+        html += `
+            </div>
+          </article>
+        `;
+      });
+
+      grid.innerHTML = html;
+
+      // Pripojenie klikacích udalostí na jednotlivé dni
+      document.querySelectorAll(".day-cell").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mIdx = parseInt(btn.getAttribute("data-month"), 10);
+          const dNum = parseInt(btn.getAttribute("data-day"), 10);
+          openDayModal(mIdx, dNum);
+        });
+      });
+    }
+
+    // Otvorenie detailu konkrétneho dňa
+    function openDayModal(monthIdx, day) {
+      const dateObj = new Date(2027, monthIdx, day);
+      const weekdayName = WEEKDAYS_FULL[dateObj.getDay()];
+      const dateKey = formatDateKey(monthIdx, day);
+      state.modalDateKey = dateKey;
+
+      const shift = state.selectedShift;
+      const code = CALENDAR_2027[monthIdx].shifts[shift][day - 1];
+      const meta = getShiftMeta(code);
+
+      const actualPayday = state.showPayday ? getActualPaydayForMonth(monthIdx, state.paydayDay) : null;
+      const isPayday = actualPayday === day;
+
+      document.getElementById("modal-weekday").textContent = weekdayName;
+      document.getElementById("modal-date-title").textContent = `${day}. ${MONTHS_GENITIVE[monthIdx]} 2027`;
+
+      const shiftCard = document.getElementById("modal-shift-card");
+      shiftCard.className = `rounded-xl p-4 mb-4 flex items-center gap-3.5 ${meta.cssClass}`;
+
+      const badge = document.getElementById("modal-shift-badge");
+      badge.className = "w-12 h-12 rounded-xl bg-black/25 backdrop-blur-sm flex items-center justify-center font-mono font-black text-lg shrink-0";
+      badge.textContent = meta.code;
+
+      document.getElementById("modal-shift-name").textContent = `${meta.name} (Zmena ${shift})`;
+      document.getElementById("modal-shift-hours").textContent = meta.hours;
+
+      const paydayBadge = document.getElementById("modal-payday-badge");
+      if (isPayday) {
+        paydayBadge.classList.remove("hidden");
+        paydayBadge.classList.add("inline-flex");
+      } else {
+        paydayBadge.classList.add("hidden");
+        paydayBadge.classList.remove("inline-flex");
+      }
+
+      // Rozpis všetkých 4 zmien (A, B, C, D) pre tento deň
+      const allShiftsContainer = document.getElementById("modal-all-shifts");
+      allShiftsContainer.innerHTML = ["A", "B", "C", "D"].map((sKey) => {
+        const sCode = CALENDAR_2027[monthIdx].shifts[sKey][day - 1];
+        const sMeta = getShiftMeta(sCode);
+        const isCurrent = sKey === shift;
+        return `
+          <div class="rounded-xl p-2 ${sMeta.cssClass} ${isCurrent ? 'ring-2 ring-white scale-[1.03]' : 'opacity-85'}">
+            <div class="text-[10px] font-bold uppercase opacity-90">Zmena ${sKey}</div>
+            <div class="font-mono font-black text-sm mt-0.5">${sMeta.code}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Načítanie existujúcej poznámky
+      document.getElementById("modal-note-input").value = state.notes[dateKey] || "";
+
+      const modal = document.getElementById("day-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById("day-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.modalDateKey = null;
+    }
+
+    // Inicializácia ovládacích prvkov
+    document.addEventListener("DOMContentLoaded", () => {
+      const shiftSelect = document.getElementById("shift-select");
+      const paydayInput = document.getElementById("payday-input");
+      const paydayToggle = document.getElementById("payday-toggle");
+      const printBtn = document.getElementById("print-btn");
+      const resetFilterBtn = document.getElementById("reset-filter-btn");
+
+      // Nastavenie hodnôt podľa uloženého stavu
+      shiftSelect.value = state.selectedShift;
+      paydayInput.value = state.paydayDay;
+      paydayToggle.checked = state.showPayday;
+
+      // Zmena pracovnej zmeny (A, B, C, D)
+      shiftSelect.addEventListener("change", (e) => {
+        state.selectedShift = e.target.value;
+        try {
+          localStorage.setItem("conti2027_shift", state.selectedShift);
+        } catch (err) {}
+        renderCalendar();
+        showToast(`Prepnuté na Zmenu ${state.selectedShift}`);
+      });
+
+      // Zmena výplatného dňa
+      paydayInput.addEventListener("change", (e) => {
+        let val = parseInt(e.target.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 28) val = 28;
+        e.target.value = val;
+        state.paydayDay = val;
+        try {
+          localStorage.setItem("conti2027_payday", String(val));
+        } catch (err) {}
+        renderCalendar();
+      });
+
+      // Zapnutie/vypnutie výplatných dní
+      paydayToggle.addEventListener("change", (e) => {
+        state.showPayday = e.target.checked;
+        try {
+          localStorage.setItem("conti2027_showPayday", String(state.showPayday));
+        } catch (err) {}
+        renderCalendar();
+      });
+
+      // Tlač PDF / A4
+      printBtn.addEventListener("click", () => {
+        window.print();
+      });
+
+      // Interaktívna legenda (filtrovanie)
+      document.querySelectorAll(".legend-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const filterVal = btn.getAttribute("data-filter");
+          if (state.activeFilter === filterVal) {
+            state.activeFilter = null;
+          } else {
+            state.activeFilter = filterVal;
+          }
+
+          // Vizuálne zvýraznenie aktívneho tlačidla legendy
+          document.querySelectorAll(".legend-btn").forEach((b) => {
+            if (b.getAttribute("data-filter") === state.activeFilter) {
+              b.classList.add("ring-2", "ring-white", "bg-blue-900/70");
+            } else {
+              b.classList.remove("ring-2", "ring-white", "bg-blue-900/70");
+            }
+          });
+
+          if (state.activeFilter) {
+            resetFilterBtn.classList.remove("hidden");
+          } else {
+            resetFilterBtn.classList.add("hidden");
+          }
+
+          renderCalendar();
+        });
+      });
+
+      resetFilterBtn.addEventListener("click", () => {
+        state.activeFilter = null;
+        document.querySelectorAll(".legend-btn").forEach((b) => {
+          b.classList.remove("ring-2", "ring-white", "bg-blue-900/70");
+        });
+        resetFilterBtn.classList.add("hidden");
+        renderCalendar();
+      });
+
+      // Ovládanie modálneho okna
+      document.getElementById("close-modal-btn").addEventListener("click", closeDayModal);
+      document.getElementById("cancel-modal-btn").addEventListener("click", closeDayModal);
+
+      document.getElementById("day-modal").addEventListener("click", (e) => {
+        if (e.target.id === "day-modal") closeDayModal();
+      });
+
+      document.getElementById("save-note-btn").addEventListener("click", () => {
+        if (!state.modalDateKey) return;
+        const text = document.getElementById("modal-note-input").value.trim();
+        if (text) {
+          state.notes[state.modalDateKey] = text;
+        } else {
+          delete state.notes[state.modalDateKey];
+        }
+        try {
+          localStorage.setItem("conti2027_notes", JSON.stringify(state.notes));
+        } catch (err) {}
+        renderCalendar();
+        closeDayModal();
+        showToast("Poznámka bola uložená.");
+      });
+
+      document.getElementById("delete-note-btn").addEventListener("click", () => {
+        if (!state.modalDateKey) return;
+        delete state.notes[state.modalDateKey];
+        document.getElementById("modal-note-input").value = "";
+        try {
+          localStorage.setItem("conti2027_notes", JSON.stringify(state.notes));
+        } catch (err) {}
+        renderCalendar();
+        closeDayModal();
+        showToast("Poznámka bola vymazaná.");
+      });
+
+      // Prvé vykreslenie kalendára (Zmena B)
+      renderCalendar();
+    });
+  </script>
+</body>
+</html>
+```
